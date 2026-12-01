@@ -25,7 +25,7 @@ class UserManagerDelegate(
         }
     }
 
-    fun getUserInfo(userId: Int): UserInfo {
+    fun getUserInfo(userId: Int): UserInfo? {
         return userManager.getUserInfo(userId)
     }
 }

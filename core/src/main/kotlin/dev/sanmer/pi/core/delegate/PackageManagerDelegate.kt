@@ -19,7 +19,7 @@ class PackageManagerDelegate(
         )
     }
 
-    fun getApplicationInfo(packageName: String, flags: Int, userId: Int): ApplicationInfo {
+    fun getApplicationInfo(packageName: String, flags: Int, userId: Int): ApplicationInfo? {
         return if (BuildCompat.atLeastT) {
             packageManager.getApplicationInfo(packageName, flags.toLong(), userId)
         } else {
@@ -27,7 +27,7 @@ class PackageManagerDelegate(
         }
     }
 
-    fun getPackageInfo(packageName: String, flags: Int, userId: Int): PackageInfo {
+    fun getPackageInfo(packageName: String, flags: Int, userId: Int): PackageInfo? {
         return if (BuildCompat.atLeastT) {
             packageManager.getPackageInfo(packageName, flags.toLong(), userId)
         } else {
@@ -81,21 +81,12 @@ class PackageManagerDelegate(
         intentToResolve.addCategory(Intent.CATEGORY_LAUNCHER)
         intentToResolve.setPackage(packageName)
 
-        val ris: List<ResolveInfo> = queryIntentActivities(
-            intentToResolve, null, 0, userId
-        )
-
-        if (ris.isEmpty()) {
-            return null
-        }
+        val ris = queryIntentActivities(intentToResolve, null, 0, userId)
+        if (ris.isEmpty()) return null
 
         val intent = Intent(intentToResolve)
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.setClassName(
-            ris[0].activityInfo.packageName,
-            ris[0].activityInfo.name
-        )
-
+        intent.setClassName(ris[0].activityInfo.packageName, ris[0].activityInfo.name)
         return intent
     }
 

@@ -9,7 +9,6 @@ import android.os.ServiceManager
 import com.android.internal.app.IAppOpsCallback
 import com.android.internal.app.IAppOpsService
 import dev.sanmer.pi.core.compat.PackageInfoCompat.isEmpty
-import dev.sanmer.pi.core.compat.UserHandleCompat
 
 class AppOpsManagerDelegate(
     private val proxy: IBinder.() -> IBinder = { this }
@@ -81,9 +80,8 @@ class AppOpsManagerDelegate(
         )
     }
 
-    fun resetAllModes() {
-        val userId = UserHandleCompat.myUserId()
-        appOpsService.resetAllModes(userId, null)
+    fun resetAllModes(userId: Int, packageName: String?) {
+        appOpsService.resetAllModes(userId, packageName)
     }
 
     fun startWatchingMode(op: Int, packageName: String?, callback: AppOpsCallback) {
@@ -103,7 +101,7 @@ class AppOpsManagerDelegate(
         fun opChanged(op: Int, uid: Int, packageName: String) {}
     }
 
-    internal class AppOpsActiveCallbackDelegate(
+    private class AppOpsActiveCallbackDelegate(
         val callback: AppOpsCallback
     ) : IAppOpsCallback.Stub() {
         override fun opChanged(op: Int, uid: Int, packageName: String) {

@@ -99,10 +99,9 @@ class PackagesRepositoryImpl(
                 is PackageState.Update -> {
                     Log.d(TAG, "Update(${state.packageName})")
                     runCatching {
-                        installedPackages.put(
-                            state.packageName,
-                            getPackageInfo(state.packageName, flags)
-                        )
+                        getPackageInfo(state.packageName, flags)?.let {
+                            installedPackages.put(state.packageName, it)
+                        }
                     }.onFailure {
                         Log.e(TAG, "Update(${state.packageName})", it)
                     }

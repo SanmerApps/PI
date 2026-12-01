@@ -111,8 +111,8 @@ class PackageInstallerDelegate(
         fun onFinished(sessionId: Int, success: Boolean) {}
     }
 
-    internal class SessionCallbackDelegate(
-        internal val callback: SessionCallback
+    private class SessionCallbackDelegate(
+        val callback: SessionCallback
     ) : IPackageInstallerCallback.Stub() {
         override fun onSessionCreated(sessionId: Int) {
             callback.onCreated(sessionId)

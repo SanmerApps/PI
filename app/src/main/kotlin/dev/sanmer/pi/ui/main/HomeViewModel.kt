@@ -100,11 +100,11 @@ class HomeViewModel(
     }
 
     private fun IPackageInfo.Apk.updateCurrentPackageInfo(userId: Int) = try {
-        copy(
-            currentPackageInfo = PackageInfoLite.Builder.fromPackageInfo(
-                packageManager.getPackageInfo(packageInfo.packageName, 0, userId)
+        packageManager.getPackageInfo(packageInfo.packageName, 0, userId)?.let {
+            copy(
+                currentPackageInfo = PackageInfoLite.Builder.fromPackageInfo(it)
             )
-        )
+        } ?: this
     } catch (e: Throwable) {
         Log.w(TAG, "getPackageInfo(${packageInfo.packageName})", e)
         this
