@@ -39,14 +39,12 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val splashScreen = installSplashScreen()
+        installSplashScreen()
         enableEdgeToEdge(
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
         super.onCreate(savedInstanceState)
         fromIntent(intent)
-
-        splashScreen.setKeepOnScreenCondition { viewModel.state.isLoading }
 
         setContent {
             AppTheme {

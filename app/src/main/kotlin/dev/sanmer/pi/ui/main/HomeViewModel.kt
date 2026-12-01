@@ -51,6 +51,7 @@ class HomeViewModel(
     private val targetUsers = mutableStateListOf<Int>()
 
     val backStack = mutableStateListOf<Content>(Content.Home)
+    val currentBackStack inline get() = backStack[backStack.lastIndex]
     private var backStackSize = backStack.size
     val isBack get() = backStack.size.let { it < backStackSize.apply { backStackSize = it } }
 

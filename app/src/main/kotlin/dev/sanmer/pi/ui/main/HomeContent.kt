@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
@@ -70,7 +72,7 @@ fun HomeContent(
 ) = SharedTransitionLayout {
     AnimatedContent(
         modifier = Modifier.fillMaxSize(),
-        targetState = viewModel.backStack.last(),
+        targetState = viewModel.currentBackStack,
         transitionSpec = {
             when {
                 viewModel.isBack -> slideIntoContainer(
@@ -95,6 +97,10 @@ fun HomeContent(
         val context = LocalContext.current
         when (content) {
             Content.Home -> when (viewModel.state) {
+                LoadData.Loading -> Loading(
+                    contentPadding = contentPadding
+                )
+
                 is LoadData.Success<*> if (viewModel.uris.isEmpty()) -> Placeholder(
                     painter = painterResource(R.drawable.seal_check_fill),
                     contentPadding = contentPadding,
@@ -154,6 +160,19 @@ fun HomeContent(
             }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun Loading(
+    contentPadding: PaddingValues
+) = Box(
+    modifier = Modifier.padding(contentPadding),
+    contentAlignment = Alignment.Center
+) {
+    ContainedLoadingIndicator(
+        modifier = Modifier.size(60.dp)
+    )
 }
 
 @Composable
