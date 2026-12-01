@@ -22,7 +22,6 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
@@ -77,39 +76,38 @@ fun PackagesContent(
         )
     }
 
-    SearchBar(
+    SearchBarDefaults.InputField(
         modifier = Modifier
             .align(Alignment.TopCenter)
-            .padding(contentPadding),
-        state = searchBarState,
-        inputField = {
-            SearchBarDefaults.InputField(
-                textFieldState = viewModel.query,
-                searchBarState = searchBarState,
-                onSearch = {},
-                leadingIcon = {
+            .padding(contentPadding)
+            .surface(
+                shape = SearchBarDefaults.inputFieldShape,
+                backgroundColor = SearchBarDefaults.collapsedContainedSearchBarColor
+            ),
+        textFieldState = viewModel.query,
+        searchBarState = searchBarState,
+        onSearch = {},
+        leadingIcon = {
+            Icon(
+                painter = painterResource(R.drawable.magnifying_glass),
+                contentDescription = null
+            )
+        },
+        trailingIcon = if (searchBarState.currentValue == SearchBarValue.Expanded) {
+            {
+                IconButton(
+                    onClick = {
+                        scope.launch { searchBarState.animateToCollapsed() }
+                        viewModel.query.clearText()
+                    }
+                ) {
                     Icon(
-                        painter = painterResource(R.drawable.magnifying_glass),
+                        painter = painterResource(R.drawable.x),
                         contentDescription = null
                     )
-                },
-                trailingIcon = if (searchBarState.currentValue == SearchBarValue.Expanded) {
-                    {
-                        IconButton(
-                            onClick = {
-                                scope.launch { searchBarState.animateToCollapsed() }
-                                viewModel.query.clearText()
-                            }
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.x),
-                                contentDescription = null
-                            )
-                        }
-                    }
-                } else null
-            )
-        }
+                }
+            }
+        } else null
     )
 }
 
