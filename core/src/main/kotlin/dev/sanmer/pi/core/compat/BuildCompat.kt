@@ -3,7 +3,7 @@ package dev.sanmer.pi.core.compat
 import android.os.Build
 import androidx.annotation.ChecksSdkIntAtLeast
 
-internal object BuildCompat {
+object BuildCompat {
     @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.CINNAMON_BUN)
     val atLeastC inline get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN
 

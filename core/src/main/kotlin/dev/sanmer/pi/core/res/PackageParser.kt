@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.ApkAssets
 import android.os.ProxyFileDescriptorCallback
 import android.util.Log
+import dev.sanmer.pi.core.compat.ApkAssetsCompat
 import dev.sanmer.pi.core.compat.BuildCompat
 import dev.sanmer.pi.core.res.ResourceParser.ANDROID_MANIFEST_XML
 import dev.sanmer.pi.core.res.ResourceParser.ANDROID_MANIFEST_XML_BYTES
@@ -31,6 +32,10 @@ class PackageParser(
     private val context: Context,
     private val builder: PackageInfoLite.Builder
 ) {
+    private companion object Default {
+        const val TAG = "PackageParser"
+    }
+
     enum class DecompressionStrategy {
         TempFile,
         InMemory
@@ -53,15 +58,14 @@ class PackageParser(
         block: (ApkAssets) -> R
     ): R {
         val pfd = zip.asDataSource().pfdOrNull
-        if (pfd != null && BuildCompat.atLeastR) return ApkAssetsDelegate.Builder.openFd(
+        if (pfd != null && BuildCompat.atLeastR) return ApkAssetsCompat.openFd(
             fd = pfd.fileDescriptor,
             offset = zip.dataOffset(record),
             length = record.compressedSize.toLong(),
-            autoClose = false,
             friendlyName = record.name.decodeToString(Charsets.UTF_8),
             block = block
         )
-        return ApkAssetsDelegate.Builder.openFd(
+        return ApkAssetsCompat.openFd(
             context = context,
             callback = DataSourceCallback(zip.getRawDataSource(record)),
             friendlyName = record.name.decodeToString(Charsets.UTF_8),
@@ -75,7 +79,7 @@ class PackageParser(
         strategy: DecompressionStrategy,
         block: (ApkAssets) -> R
     ) = when (strategy) {
-        DecompressionStrategy.TempFile -> ApkAssetsDelegate.Builder.createTemp(
+        DecompressionStrategy.TempFile -> ApkAssetsCompat.createTemp(
             source = InflaterSource(
                 source = zip.getRawSource(record),
                 inflater = Inflater(-Inflater.MAX_WINDOW_BITS)
@@ -84,7 +88,7 @@ class PackageParser(
             block = block
         )
 
-        DecompressionStrategy.InMemory -> ApkAssetsDelegate.Builder.openFd(
+        DecompressionStrategy.InMemory -> ApkAssetsCompat.openFd(
             context = context,
             callback = DataSourceCallback(
                 DeflateDataSource.of(
@@ -174,12 +178,11 @@ class PackageParser(
 
         if (ANDROID_MANIFEST_XML_BYTES in zip) {
             val packageInfo = dataSource.pfdOrNull?.let { pfd ->
-                ApkAssetsDelegate.Builder.openFd(
+                ApkAssetsCompat.openFd(
                     fd = pfd.fileDescriptor,
-                    autoClose = false,
                     block = builder::fromApkAssets
                 )
-            } ?: ApkAssetsDelegate.Builder.openFd(
+            } ?: ApkAssetsCompat.openFd(
                 context = context,
                 callback = DataSourceCallback(zip.asDataSource()),
                 block = builder::fromApkAssets
@@ -199,7 +202,6 @@ class PackageParser(
                 block = builder::fromApkAssets
             )
 
-            var error: Throwable? = null
             val splitConfigs = mutableListOf<SplitConfig>()
             for (record in zip.records) if (
                 record.name != BASE_APK_BYTES && record.name.endsWith(APK_EXTENSION_BYTES)
@@ -215,11 +217,8 @@ class PackageParser(
                     sizeBytes = record.uncompressedSize.toLong()
                 )
             } catch (e: Throwable) {
-                val e = IllegalArgumentException(record.name.decodeToString(Charsets.UTF_8), e)
-                if (error == null) error = e else error.addSuppressed(e)
+                Log.w(TAG, record.name.decodeToString(Charsets.UTF_8), e)
             }
-
-            if (error != null) Log.w("PackageParser", "splitConfigs", error)
 
             return IPackageInfo.Apks(
                 base = IPackageInfo.Apk(
@@ -230,7 +229,6 @@ class PackageParser(
             )
         }
 
-        var error: Throwable? = null
         val packageInfos = hashMapOf<String, IPackageInfo.Apk>()
         for (record in zip.records) if (record.name.endsWith(APK_EXTENSION_BYTES)) try {
             val packageInfo = open(
@@ -245,13 +243,10 @@ class PackageParser(
                 sizeBytes = record.uncompressedSize.toLong()
             )
         } catch (e: Throwable) {
-            val e = IllegalArgumentException(record.name.decodeToString(Charsets.UTF_8), e)
-            if (error == null) error = e else error.addSuppressed(e)
+            Log.w(TAG, record.name.decodeToString(Charsets.UTF_8), e)
         }
 
-        if (error != null) Log.w("PackageParser", "packageInfos", error)
         if (packageInfos.isEmpty()) throw FileNotFoundException("*.apk")
-
         return IPackageInfo.Zip(packageInfos)
     }
 }
