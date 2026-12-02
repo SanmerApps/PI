@@ -211,10 +211,10 @@ class PackageParser(
                     record = record,
                     block = SplitConfigLite.Builder::fromBytes
                 )
-                splitConfigs += SplitConfig.from(
-                    splitConfig = splitConfig,
+                splitConfigs += SplitConfig.Builder.fromLite(
                     fileName = record.name.decodeToString(Charsets.UTF_8),
-                    sizeBytes = record.uncompressedSize.toLong()
+                    sizeBytes = record.uncompressedSize.toLong(),
+                    lite = splitConfig
                 )
             } catch (e: Throwable) {
                 Log.w(TAG, record.name.decodeToString(Charsets.UTF_8), e)

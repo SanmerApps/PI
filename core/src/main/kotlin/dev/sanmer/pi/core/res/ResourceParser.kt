@@ -17,26 +17,26 @@ object ResourceParser {
     val BASE_APK_BYTES by lazy { BASE_APK.encodeToByteString(Charsets.UTF_8) }
     val APK_EXTENSION_BYTES by lazy { APK_EXTENSION.encodeToByteString(Charsets.UTF_8) }
 
-    const val NS_RESOURCES = "http://schemas.android.com/apk/res/android"
-    const val TAG_MANIFEST = "manifest"
-    const val TAG_USES_SDK = "uses-sdk"
-    const val TAG_APPLICATION = "application"
+    const val ANDROID_NAMESPACE_URI = "http://schemas.android.com/apk/res/android"
+    const val MANIFEST_ELEMENT_NAME = "manifest"
+    const val USES_SDK_ELEMENT_NAME = "uses-sdk"
+    const val APPLICATION_ELEMENT_NAME = "application"
 
     inline fun <reified P : XmlResourceParser> P.nextOrNull() =
         next().takeIf { it != XmlPullParser.END_DOCUMENT }
 
     inline fun <reified P : XmlResourceParser> P.foldAndroidManifest(
-        onManifest: P.() -> Unit,
-        onUsesSdk: P.() -> Unit,
-        onApplication: P.() -> Unit
+        onManifest: P.() -> Unit = {},
+        onUsesSdk: P.() -> Unit = {},
+        onApplication: P.() -> Unit = {}
     ) {
         while (true) {
             val eventType = nextOrNull() ?: break
             if (eventType != XmlPullParser.START_TAG) continue
             when (name) {
-                TAG_MANIFEST -> onManifest(this)
-                TAG_USES_SDK -> onUsesSdk(this)
-                TAG_APPLICATION -> onApplication(this)
+                MANIFEST_ELEMENT_NAME -> onManifest(this)
+                USES_SDK_ELEMENT_NAME -> onUsesSdk(this)
+                APPLICATION_ELEMENT_NAME -> onApplication(this)
             }
         }
     }
@@ -47,21 +47,21 @@ object ResourceParser {
         var configForSplit: String? = null
         var versionCode = -1
         var isFeatureSplit = false
-        val requiredSplitTypes = mutableListOf<String>()
+        var requiredSplitTypes: List<String>? = null
 
         foldAndroidManifest(
             onManifest = {
                 packageName = getAttributeValue(null, "package")
                 splitName = getAttributeValue(null, "split")
                 configForSplit = getAttributeValue(null, "configForSplit")
-                versionCode = getAttributeIntValue(NS_RESOURCES, "versionCode", 0)
-                isFeatureSplit = getAttributeBooleanValue(NS_RESOURCES, "isFeatureSplit", false)
-                getAttributeValue(NS_RESOURCES, "requiredSplitTypes")?.let {
-                    if (it.isNotEmpty()) requiredSplitTypes.addAll(it.split(','))
+                versionCode = getAttributeIntValue(ANDROID_NAMESPACE_URI, "versionCode", 0)
+                isFeatureSplit = getAttributeBooleanValue(
+                    ANDROID_NAMESPACE_URI, "isFeatureSplit", false
+                )
+                getAttributeValue(ANDROID_NAMESPACE_URI, "requiredSplitTypes")?.let {
+                    if (it.isNotEmpty()) requiredSplitTypes = it.split(',')
                 }
-            },
-            onUsesSdk = {},
-            onApplication = {}
+            }
         )
 
         require(packageName != null) { "Expect packageName" }
@@ -73,7 +73,7 @@ object ResourceParser {
             configForSplit = configForSplit.orEmpty(),
             versionCode = versionCode,
             isFeatureSplit = isFeatureSplit,
-            requiredSplitTypes = requiredSplitTypes.toList()
+            requiredSplitTypes = requiredSplitTypes.orEmpty()
         )
     }
 
@@ -98,23 +98,29 @@ object ResourceParser {
         foldAndroidManifest(
             onManifest = {
                 packageName = getAttributeValue(null, "package")
-                versionCode = getAttributeIntValue(NS_RESOURCES, "versionCode", 0)
-                versionCodeMajor = getAttributeIntValue(NS_RESOURCES, "versionCodeMajor", 0)
-                versionName = getAttributeValue(NS_RESOURCES, "versionName")
-                compileSdkVersion = getAttributeIntValue(NS_RESOURCES, "compileSdkVersion", 0)
+                versionName = getAttributeValue(ANDROID_NAMESPACE_URI, "versionName")
+                versionCode = getAttributeIntValue(ANDROID_NAMESPACE_URI, "versionCode", 0)
+                versionCodeMajor = getAttributeIntValue(
+                    ANDROID_NAMESPACE_URI, "versionCodeMajor", 0
+                )
+                compileSdkVersion = getAttributeIntValue(
+                    ANDROID_NAMESPACE_URI, "compileSdkVersion", 0
+                )
             },
             onUsesSdk = {
-                minSdkVersion = getAttributeIntValue(NS_RESOURCES, "minSdkVersion", 0)
-                targetSdkVersion = getAttributeIntValue(NS_RESOURCES, "targetSdkVersion", 0)
+                minSdkVersion = getAttributeIntValue(ANDROID_NAMESPACE_URI, "minSdkVersion", 0)
+                targetSdkVersion = getAttributeIntValue(
+                    ANDROID_NAMESPACE_URI, "targetSdkVersion", 0
+                )
             },
             onApplication = {
-                val labelId = getAttributeResourceValue(NS_RESOURCES, "label", 0)
+                val labelId = getAttributeResourceValue(ANDROID_NAMESPACE_URI, "label", 0)
                 if (labelId == 0) {
-                    label = getAttributeValue(NS_RESOURCES, "label")
+                    label = getAttributeValue(ANDROID_NAMESPACE_URI, "label")
                 } else runCatching {
                     label = resources.getString(labelId)
                 }
-                val iconId = getAttributeResourceValue(NS_RESOURCES, "icon", 0)
+                val iconId = getAttributeResourceValue(ANDROID_NAMESPACE_URI, "icon", 0)
                 if (iconId != 0) runCatching {
                     icon = factory.toBitmap(resources.getDrawable(iconId, null))
                 }

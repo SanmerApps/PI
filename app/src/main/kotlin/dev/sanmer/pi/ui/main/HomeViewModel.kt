@@ -110,28 +110,6 @@ class HomeViewModel(
         this
     }
 
-    private fun List<SplitConfig>.pickRecommended(
-        action: (SplitConfig) -> Unit
-    ) = forEach { splitConfig ->
-        if (splitConfig.configForSplit.isEmpty() || splitConfig.type is SplitConfig.Type.Language) {
-            if (splitConfig.isRecommended) action(splitConfig)
-        }
-
-        if (splitConfig.requiredSplitTypes.isNotEmpty()) {
-            val configsForSplit = filter { it.configForSplit == splitConfig.name }
-                .sortedBy { it.type }
-
-            splitConfig.requiredSplitTypes.forEach { type ->
-                val requiredSplit = requireNotNull(
-                    configsForSplit.firstOrNull {
-                        it.type == type || (it.type like type && !it.isDisabled)
-                    }
-                ) { "${splitConfig.name} required $type but ${configsForSplit.map { it.type }}" }
-                action(requiredSplit)
-            }
-        }
-    }
-
     fun fromUri(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             if (uris.contains(uri)) return@launch else uris.add(uri)
@@ -152,7 +130,9 @@ class HomeViewModel(
 
                     is IPackageInfo.Apks -> {
                         val filenames = mutableStateListOf(BASE_APK)
-                        packageInfo.splitConfigs.pickRecommended { filenames.add(it.fileName) }
+                        SplitConfig.Builder.pickRecommended(packageInfo.splitConfigs) {
+                            filenames.add(it.fileName)
+                        }
                         fileNames[uri] = filenames
 
                         packageInfo.copy(
@@ -160,12 +140,10 @@ class HomeViewModel(
                             splitConfigs = packageInfo.splitConfigs.sortedWith(
                                 compareBy<SplitConfig> {
                                     when (it.type) {
-                                        is SplitConfig.Type.Feature -> it.name
+                                        SplitConfig.Type.Feature -> it.name
                                         else -> it.configForSplit
                                     }
-                                }.thenBy {
-                                    it.type
-                                }
+                                }.thenBy { it }
                             )
                         )
                     }

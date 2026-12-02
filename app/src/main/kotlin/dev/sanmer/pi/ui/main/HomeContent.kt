@@ -479,10 +479,7 @@ private fun SplitConfigItem(
             backgroundColor = MaterialTheme.colorScheme.surface,
             border = CardDefaults.outlinedCardBorder(false)
         )
-        .clickable(
-            enabled = !splitConfig.isDisabled,
-            onClick = onClick
-        )
+        .clickable(onClick = onClick)
         .padding(15.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(15.dp)
@@ -541,31 +538,22 @@ private fun SplitConfigItem(
         }
     }
 
-    when {
-        isSelected -> Icon(
-            painter = painterResource(R.drawable.check_circle_fill),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(30.dp)
-        )
-
-        splitConfig.isDisabled -> Icon(
-            painter = painterResource(R.drawable.x_circle_fill),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.outlineVariant,
-            modifier = Modifier.size(30.dp)
-        )
-    }
+    if (isSelected) Icon(
+        painter = painterResource(R.drawable.check_circle_fill),
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(30.dp)
+    )
 }
 
 @Composable
 private fun SplitConfig.Type.icon() = painterResource(
     when (this) {
-        is SplitConfig.Type.Feature -> R.drawable.subtract
-        is SplitConfig.Type.Abi -> R.drawable.cpu
-        is SplitConfig.Type.Density -> R.drawable.image
-        is SplitConfig.Type.Language -> R.drawable.translate
-        is SplitConfig.Type.Unspecified -> R.drawable.question_mark
+        SplitConfig.Type.Feature -> R.drawable.subtract
+        SplitConfig.Type.Abi -> R.drawable.cpu
+        SplitConfig.Type.Density -> R.drawable.image
+        SplitConfig.Type.Language -> R.drawable.translate
+        SplitConfig.Type.Unspecified -> R.drawable.question_mark
     }
 )
 
