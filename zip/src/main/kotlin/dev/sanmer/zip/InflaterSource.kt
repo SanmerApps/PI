@@ -13,9 +13,9 @@ class InflaterSource(
     override fun readAtMostTo(sink: Buffer, byteCount: Long): Long {
         checkByteCount(byteCount)
         if (byteCount == 0L) return 0L
-        source.readAtMostTo(buffer, byteCount - buffer.size)
+        val _ = source.readAtMostTo(buffer, byteCount - buffer.size)
         if (buffer.size == 0L) return -1L
-        val (ret, outLen) = inflater.inflate(buffer, sink, Inflater.Flush.NoFlush)
+        val [ret, outLen] = inflater.inflate(buffer, sink, Inflater.Flush.NoFlush)
         check(ret == Inflater.ReturnCode.Ok || ret == Inflater.ReturnCode.StreamEnd) { ret }
         return outLen.toLong()
     }

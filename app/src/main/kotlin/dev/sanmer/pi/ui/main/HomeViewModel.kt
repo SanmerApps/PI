@@ -63,9 +63,10 @@ class HomeViewModel(
     fun launchSu() {
         viewModelScope.launch {
             when (suRepository.state.first().also { state = it.map {} }) {
-                is LoadData.Success<*> -> runCatching {
+                is LoadData.Success<*> -> try {
                     users.addAll(userManager.getUsers())
                     targetUsers.add(UserHandleCompat.myUserId())
+                } catch (_: Throwable) {
                 }
 
                 else -> {}
@@ -152,8 +153,8 @@ class HomeViewModel(
                         fileNames[uri] = packageInfo.packageInfos.keys.toMutableStateList()
 
                         IPackageInfo.Zip(
-                            packageInfo.packageInfos.mapValues { (_, packageInfo) ->
-                                packageInfo.updateCurrentPackageInfo(context.userId)
+                            packageInfo.packageInfos.mapValues { (val value) ->
+                                value.updateCurrentPackageInfo(context.userId)
                             }
                         )
                     }

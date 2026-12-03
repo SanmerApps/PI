@@ -117,12 +117,15 @@ object ResourceParser {
                 val labelId = getAttributeResourceValue(ANDROID_NAMESPACE_URI, "label", 0)
                 if (labelId == 0) {
                     label = getAttributeValue(ANDROID_NAMESPACE_URI, "label")
-                } else runCatching {
+                } else try {
                     label = resources.getString(labelId)
+                } catch (_: Throwable) {
                 }
+
                 val iconId = getAttributeResourceValue(ANDROID_NAMESPACE_URI, "icon", 0)
-                if (iconId != 0) runCatching {
+                if (iconId != 0) try {
                     icon = factory.toBitmap(resources.getDrawable(iconId, null))
+                } catch (_: Throwable) {
                 }
             }
         )

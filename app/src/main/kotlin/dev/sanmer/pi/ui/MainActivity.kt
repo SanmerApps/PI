@@ -20,17 +20,17 @@ class MainActivity : ComponentActivity() {
     val viewModel by viewModel<HomeViewModel>()
 
     @Suppress("DEPRECATION")
-    fun fromIntent(intent: Intent) = when (intent.action) {
-        Intent.ACTION_VIEW, Intent.ACTION_INSTALL_PACKAGE -> intent.data
-            ?.let { viewModel.fromUri(this, it) }
+    fun fromIntent(intent: Intent) {
+        when (intent.action) {
+            Intent.ACTION_VIEW, Intent.ACTION_INSTALL_PACKAGE -> intent.data
+                ?.let { viewModel.fromUri(this, it) }
 
-        Intent.ACTION_SEND -> intent.parcelable<Uri>(Intent.EXTRA_STREAM)
-            ?.let { viewModel.fromUri(this, it) }
+            Intent.ACTION_SEND -> intent.parcelable<Uri>(Intent.EXTRA_STREAM)
+                ?.let { viewModel.fromUri(this, it) }
 
-        Intent.ACTION_SEND_MULTIPLE -> intent.parcelableArrayList<Uri>(Intent.EXTRA_STREAM)
-            .forEach { viewModel.fromUri(this, it) }
-
-        else -> {}
+            Intent.ACTION_SEND_MULTIPLE -> intent.parcelableArrayList<Uri>(Intent.EXTRA_STREAM)
+                .forEach { viewModel.fromUri(this, it) }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

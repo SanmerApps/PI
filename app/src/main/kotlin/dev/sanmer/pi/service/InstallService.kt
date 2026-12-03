@@ -198,9 +198,10 @@ class InstallService : LifecycleService(), KoinComponent {
         params.setAppLabel(task.packageInfo.label)
         params.setAppPackageName(task.packageInfo.packageName)
 
-        if (preference.originatingPackageName.isNotEmpty()) runCatching {
+        if (preference.originatingPackageName.isNotEmpty()) try {
             val uid = packageManager.getPackageUid(preference.originatingPackageName, 0, userId)
             if (uid != Process.INVALID_UID) params.setOriginatingUid(uid)
+        } catch (_: Throwable) {
         }
 
         val session = packageInstaller.openSession(
@@ -337,8 +338,8 @@ class InstallService : LifecycleService(), KoinComponent {
         ) {
             fun start() {
                 context.startService(
-                    Intent(context, InstallService::class.java).also {
-                        it.putTask(
+                    Intent(context, InstallService::class.java)
+                        .putTask(
                             Task(
                                 uri,
                                 fileNames,
@@ -347,7 +348,6 @@ class InstallService : LifecycleService(), KoinComponent {
                                 users
                             )
                         )
-                    }
                 )
             }
             if (BuildCompat.atLeastT) {

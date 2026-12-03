@@ -60,9 +60,9 @@ class Inflater(bits: Int) {
     fun inflate(inBuffer: Buffer, outBuffer: Buffer, flush: Flush): Pair<ReturnCode, Int> {
         val ret: ReturnCode
         val produced: Int
-        UnsafeBufferOperations.writeToTail(outBuffer, 1) { outBytes, outPos, outLimit ->
+        val _ = UnsafeBufferOperations.writeToTail(outBuffer, 1) { outBytes, outPos, outLimit ->
             val outLength = outLimit - outPos
-            UnsafeBufferOperations.readFromHead(inBuffer) { inBytes, inPos, inLimit ->
+            val _ = UnsafeBufferOperations.readFromHead(inBuffer) { inBytes, inPos, inLimit ->
                 val inLength = inLimit - inPos
                 ret = inflate(
                     inBytes,

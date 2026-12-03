@@ -61,7 +61,7 @@ class PackagesViewModel(
                     )
                 }
                 .combine(queryFlow) { list, query -> list to query }
-                .collectLatest { (list, query) ->
+                .collectLatest { [list, query] ->
                     if (query.isNotEmpty()) {
                         packageInfos = LoadData.Success(
                             list.filter {

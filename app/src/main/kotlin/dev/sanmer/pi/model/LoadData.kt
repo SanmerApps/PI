@@ -13,10 +13,10 @@ sealed class LoadData<out V> {
 
     fun getOrThrow(): V {
         return when (this) {
-            Pending -> throw IllegalStateException("Pending")
-            Loading -> throw IllegalStateException("Loading")
             is Success<V> -> value
             is Failure -> throw error
+            Pending -> throw IllegalStateException("Pending")
+            Loading -> throw IllegalStateException("Loading")
         }
     }
 
@@ -33,21 +33,25 @@ sealed class LoadData<out V> {
         }
     }
 
+    @IgnorableReturnValue
     inline fun onPending(action: () -> Unit): LoadData<V> {
         if (this == Pending) action()
         return this
     }
 
+    @IgnorableReturnValue
     inline fun onLoading(action: () -> Unit): LoadData<V> {
         if (this == Loading) action()
         return this
     }
 
+    @IgnorableReturnValue
     inline fun onSuccess(action: (V) -> Unit): LoadData<V> {
         (this as? Success)?.value?.let(action)
         return this
     }
 
+    @IgnorableReturnValue
     inline fun onFailure(action: (Throwable) -> Unit): LoadData<V> {
         (this as? Failure)?.error?.let(action)
         return this

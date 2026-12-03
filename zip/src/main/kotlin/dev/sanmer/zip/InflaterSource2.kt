@@ -17,12 +17,12 @@ class InflaterSource2(
     override fun readAtMostTo(sink: Buffer, byteCount: Long): Long {
         checkByteCount(byteCount)
         if (byteCount == 0L) return 0L
-        source.readAtMostTo(buffer, byteCount - buffer.size)
+        val _ = source.readAtMostTo(buffer, byteCount - buffer.size)
         if (buffer.size == 0L) return -1L
         return UnsafeBufferOperations.writeToTail(sink, 1) { outBytes, outPos, outLimit ->
             val outLength = outLimit - outPos
             val produced: Int
-            UnsafeBufferOperations.readFromHead(buffer) { inBytes, inPos, inLimit ->
+            val _ = UnsafeBufferOperations.readFromHead(buffer) { inBytes, inPos, inLimit ->
                 val inLength = inLimit - inPos
                 inflater.setInput(inBytes, inPos, inLength)
                 produced = inflater.inflate(outBytes, outPos, outLength)

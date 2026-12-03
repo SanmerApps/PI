@@ -20,7 +20,7 @@ class DeflateDataSource private constructor(
         val point = points[if (idx >= 0) idx else -(idx + 1) - 1]
         if (point.bits != 0) {
             val bytes = ByteArray(1)
-            dataSource.read(bytes, 0, 1, point.inOffset - 1)
+            val _ = dataSource.read(bytes, 0, 1, point.inOffset - 1)
             val byte = bytes[0].toInt() and 0xFF
             val ret = inflater.prime(point.bits, byte ushr (8 - point.bits))
             check(ret == Inflater.ReturnCode.Ok) { ret }
@@ -34,7 +34,7 @@ class DeflateDataSource private constructor(
 
     override fun source(offset: Long): Source {
         checkBounds(length, offset)
-        val (point, inflater) = inflater(offset)
+        val [point, inflater] = inflater(offset)
         val source = InflaterSource(dataSource.source(point.inOffset), inflater).buffered()
         source.skip(offset - point.outOffset)
         return source
@@ -108,9 +108,9 @@ class DeflateDataSource private constructor(
 
             val inBuffer = Buffer()
             val outBuffer = Buffer()
-            source.readAtMostTo(inBuffer, WINDOW_SIZE.toLong())
+            val _ = source.readAtMostTo(inBuffer, WINDOW_SIZE.toLong())
             while (inBuffer.size > 0L) {
-                val (ret, outLen) = inflater.inflate(inBuffer, outBuffer, Inflater.Flush.Block)
+                val [ret, outLen] = inflater.inflate(inBuffer, outBuffer, Inflater.Flush.Block)
                 check(ret == Inflater.ReturnCode.Ok) { ret }
                 if (outBuffer.size > WINDOW_SIZE) outBuffer.skip(outLen.toLong())
 
@@ -129,7 +129,7 @@ class DeflateDataSource private constructor(
                     )
                 }
 
-                source.readAtMostTo(inBuffer, WINDOW_SIZE - inBuffer.size)
+                val _ = source.readAtMostTo(inBuffer, WINDOW_SIZE - inBuffer.size)
             }
             return points
         }

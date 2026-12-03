@@ -31,7 +31,7 @@ private class FileDescriptorSource(
 fun ParcelFileDescriptor.asSource(): RawSource = FileDescriptorSource(fileDescriptor)
 
 private class ParcelFileDescriptorDataSource(
-    internal val pfd: ParcelFileDescriptor,
+    val pfd: ParcelFileDescriptor,
     override val length: Long
 ) : DataSource {
     constructor(
