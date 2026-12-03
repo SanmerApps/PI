@@ -171,7 +171,7 @@ private fun Loading(
     contentAlignment = Alignment.Center
 ) {
     ContainedLoadingIndicator(
-        modifier = Modifier.size(60.dp)
+        modifier = Modifier.size(48.dp)
     )
 }
 
@@ -191,10 +191,10 @@ private fun Placeholder(
         contentDescription = contentDescription,
         tint = tint,
         modifier = Modifier
-            .size(60.dp)
+            .size(48.dp)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = ripple(bounded = false, radius = 60.dp),
+                indication = ripple(bounded = false, radius = 48.dp),
                 enabled = onClick != null,
                 onClick = { onClick!!() }
             )
