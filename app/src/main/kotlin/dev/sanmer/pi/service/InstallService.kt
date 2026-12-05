@@ -257,22 +257,6 @@ class InstallService : LifecycleService(), KoinComponent {
         check(status == PackageInstaller.STATUS_SUCCESS) {
             result.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()
         }
-
-        if (ownerPackageName.isEmpty()) {
-            notify(startId, builder) {
-                setContentText(getString(R.string.optimizing))
-            }
-            optimize(task.packageInfo.packageName)
-        }
-    }
-
-    private fun optimize(packageName: String) {
-        runCatching {
-            packageManager.clearApplicationProfileData(packageName)
-            packageManager.performDexOpt(packageName)
-        }.onFailure {
-            Log.e(TAG, "optimize $packageName", it)
-        }
     }
 
     private fun createSessionParams(): PackageInstaller.SessionParams {
