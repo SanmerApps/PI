@@ -220,7 +220,13 @@ class LocalFileRecord internal constructor(
         }
 
         inline fun Source.findLocalFileRecord(predicate: (LocalFileRecord) -> Boolean): LocalFileRecord? {
-            forEachLocalFileRecord { if (predicate(it)) return it }
+            forEachLocalFileRecord {
+                if (predicate(it)) {
+                    return it
+                } else {
+                    skip(it.compressedSize.toLong())
+                }
+            }
             return null
         }
     }
