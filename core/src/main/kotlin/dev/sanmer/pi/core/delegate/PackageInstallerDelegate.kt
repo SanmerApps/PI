@@ -9,6 +9,7 @@ import android.content.pm.PackageInstallerHidden
 import android.content.pm.PackageManager
 import android.content.pm.PackageManagerHidden
 import android.content.pm.VersionedPackage
+import android.os.Build
 import android.os.IBinder
 import android.os.ServiceManager
 import androidx.annotation.RequiresApi
@@ -154,10 +155,10 @@ class PackageInstallerDelegate(
 
             val INSTALL_REQUEST_DOWNGRADE get() = PackageManagerHidden.INSTALL_REQUEST_DOWNGRADE
 
-            @get:RequiresApi(34)
+            @get:RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
             val INSTALL_BYPASS_LOW_TARGET_SDK_BLOCK get() = PackageManagerHidden.INSTALL_BYPASS_LOW_TARGET_SDK_BLOCK
 
-            @get:RequiresApi(34)
+            @get:RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
             val INSTALL_REQUEST_UPDATE_OWNERSHIP get() = PackageManagerHidden.INSTALL_REQUEST_UPDATE_OWNERSHIP
         }
     }
