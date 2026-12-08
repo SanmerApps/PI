@@ -58,6 +58,7 @@ import coil3.request.fallback
 import dev.sanmer.pi.R
 import dev.sanmer.pi.core.res.IPackageInfo
 import dev.sanmer.pi.core.res.SplitConfig
+import dev.sanmer.pi.core.res.SplitType
 import dev.sanmer.pi.ktx.formatFileSize
 import dev.sanmer.pi.model.LoadData
 import dev.sanmer.pi.ui.component.FilterItem
@@ -485,7 +486,7 @@ private fun SplitConfigItem(
     horizontalArrangement = Arrangement.spacedBy(15.dp)
 ) {
     Icon(
-        painter = splitConfig.type.icon(),
+        painter = splitConfig.splitType.kind.icon(),
         contentDescription = null,
         tint = MaterialTheme.colorScheme.tertiary,
         modifier = Modifier.size(30.dp)
@@ -547,13 +548,13 @@ private fun SplitConfigItem(
 }
 
 @Composable
-private fun SplitConfig.Type.icon() = painterResource(
+private fun SplitType.Kind.icon() = painterResource(
     when (this) {
-        SplitConfig.Type.Feature -> R.drawable.subtract
-        SplitConfig.Type.Abi -> R.drawable.cpu
-        SplitConfig.Type.Density -> R.drawable.image
-        SplitConfig.Type.Language -> R.drawable.translate
-        SplitConfig.Type.Unspecified -> R.drawable.question_mark
+        SplitType.Kind.Unspecified -> R.drawable.question_mark
+        SplitType.Kind.Feature -> R.drawable.subtract
+        SplitType.Kind.Abi -> R.drawable.cpu
+        SplitType.Kind.Density -> R.drawable.image
+        SplitType.Kind.Language -> R.drawable.translate
     }
 )
 

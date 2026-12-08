@@ -23,6 +23,7 @@ import dev.sanmer.pi.core.res.PackageParser
 import dev.sanmer.pi.core.res.PackageParser.DecompressionStrategy
 import dev.sanmer.pi.core.res.ResourceParser.BASE_APK
 import dev.sanmer.pi.core.res.SplitConfig
+import dev.sanmer.pi.core.res.SplitType
 import dev.sanmer.pi.ktx.removeLastIf
 import dev.sanmer.pi.model.LoadData
 import dev.sanmer.pi.repository.SuRepository
@@ -140,11 +141,11 @@ class HomeViewModel(
                             base = packageInfo.base.updateCurrentPackageInfo(context.userId),
                             splitConfigs = packageInfo.splitConfigs.sortedWith(
                                 compareBy<SplitConfig> {
-                                    when (it.type) {
-                                        SplitConfig.Type.Feature -> it.name
+                                    when (it.splitType.kind) {
+                                        SplitType.Kind.Feature -> it.name
                                         else -> it.configForSplit
                                     }
-                                }.thenBy { it }
+                                }.thenBy { it.splitType }
                             )
                         )
                     }

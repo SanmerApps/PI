@@ -14,7 +14,8 @@ data class SplitConfigLite(
     val configForSplit: String,
     val versionCode: Int,
     val isFeatureSplit: Boolean,
-    val requiredSplitTypes: List<String>
+    val requiredSplitTypes: List<String>,
+    val splitTypes: String
 ) : Parcelable {
     object Builder {
         fun fromApkAssets(apkAssets: ApkAssets) =

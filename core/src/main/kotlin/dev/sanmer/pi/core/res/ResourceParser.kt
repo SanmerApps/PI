@@ -48,6 +48,7 @@ object ResourceParser {
         var versionCode = -1
         var isFeatureSplit = false
         var requiredSplitTypes: List<String>? = null
+        var splitTypes: String? = null
 
         foldAndroidManifest(
             onManifest = {
@@ -61,6 +62,7 @@ object ResourceParser {
                 getAttributeValue(ANDROID_NAMESPACE_URI, "requiredSplitTypes")?.let {
                     if (it.isNotEmpty()) requiredSplitTypes = it.split(',')
                 }
+                splitTypes = getAttributeValue(ANDROID_NAMESPACE_URI, "splitTypes")
             }
         )
 
@@ -73,7 +75,8 @@ object ResourceParser {
             configForSplit = configForSplit.orEmpty(),
             versionCode = versionCode,
             isFeatureSplit = isFeatureSplit,
-            requiredSplitTypes = requiredSplitTypes.orEmpty()
+            requiredSplitTypes = requiredSplitTypes.orEmpty(),
+            splitTypes = splitTypes.orEmpty()
         )
     }
 
