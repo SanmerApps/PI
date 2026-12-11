@@ -26,6 +26,7 @@ class AppIconFactory(
         disableColorExtraction()
     }
 
+    @Synchronized
     override fun toBitmap(drawable: Drawable): Bitmap = createBadgedIconBitmap(
         drawable,
         user,
