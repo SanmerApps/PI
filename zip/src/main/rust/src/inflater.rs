@@ -1,6 +1,7 @@
 use crate::typed_call;
 use bytes::{BufMut, BytesMut};
 use std::cell::RefCell;
+use std::mem::MaybeUninit;
 use std::ops::{Deref, DerefMut};
 use typed_jni::core::JNIEnv;
 use typed_jni::{
@@ -37,7 +38,7 @@ impl DerefMut for ZStream {
 
 impl Drop for ZStream {
     fn drop(&mut self) {
-        let _ = zlib_rs::inflate::end(self.as_mut());
+        let _ = zlib_rs::inflate::end(&mut MaybeUninit::new(self.0));
     }
 }
 
