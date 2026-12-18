@@ -6,7 +6,7 @@ minSdk = "29"
 buildToolsVersion = "37.0.0"
 
 androidGradlePlugin = "9.5.3"
-androidxActivity = "1.13.0"
+androidxActivity = "1.13.1"
 androidxAnnotation = "1.11.0"
 androidxAppCompat = "1.8.0"
 androidxComposeBom = "2026.12.00"
