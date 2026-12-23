@@ -18,9 +18,7 @@ class ApplicationPlugin : Plugin<Project> {
         val targetSdk = libs.findVersion("targetSdk").get().requiredVersion
         val minSdk = libs.findVersion("minSdk").get().requiredVersion
         val buildToolsVersion = libs.findVersion("buildToolsVersion").get().requiredVersion
-        val kotlinVersion = KotlinVersion.fromVersion(
-            libs.findVersion("kotlin").get().requiredVersion.versionMajor
-        )
+        val kotlin = libs.findVersion("kotlin").get().requiredVersion
 
         extensions.configure<ApplicationExtension> {
             this.compileSdk = compileSdk.versionMajor.toInt()
@@ -40,7 +38,7 @@ class ApplicationPlugin : Plugin<Project> {
 
         extensions.configure<KotlinAndroidProjectExtension> {
             compilerOptions {
-                languageVersion.set(kotlinVersion)
+                languageVersion.set(KotlinVersion.fromVersion(kotlin.versionMajor))
             }
         }
     }
