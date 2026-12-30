@@ -19,7 +19,7 @@ class UserManagerDelegate(
 
     fun getUsers(): List<UserInfo> {
         return when {
-            BuildCompat.atLeastC -> userManager.getUsers(true)
+            BuildCompat.atLeast37 -> userManager.getUsers(true)
             BuildCompat.atLeastR -> userManager.getUsers(true, true, true)
             else -> @SuppressLint("NewApi") userManager.getUsers(true)
         }

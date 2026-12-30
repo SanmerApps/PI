@@ -5,7 +5,7 @@ import androidx.annotation.ChecksSdkIntAtLeast
 
 object BuildCompat {
     @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.CINNAMON_BUN)
-    val atLeastC inline get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN
+    val atLeast37 inline get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN
 
     @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.VANILLA_ICE_CREAM)
     val atLeastV inline get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM

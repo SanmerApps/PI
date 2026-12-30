@@ -3,11 +3,13 @@ package dev.sanmer.pi.core.delegate
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.IPackageManager
+import android.content.pm.IPackageManagerV37
 import android.content.pm.PackageInfo
 import android.content.pm.ResolveInfo
 import android.os.IBinder
 import android.os.ServiceManager
 import android.os.SystemProperties
+import dev.rikka.tools.refine.Refine
 import dev.sanmer.pi.core.compat.BuildCompat
 
 class PackageManagerDelegate(
@@ -44,10 +46,12 @@ class PackageManagerDelegate(
     }
 
     fun getInstalledPackages(flags: Int, userId: Int): List<PackageInfo> {
-        return if (BuildCompat.atLeastT) {
-            packageManager.getInstalledPackages(flags.toLong(), userId)
-        } else {
-            packageManager.getInstalledPackages(flags, userId)
+        return when {
+            BuildCompat.atLeast37 -> Refine.unsafeCast<IPackageManagerV37>(packageManager)
+                .getInstalledPackages(flags.toLong(), userId)
+
+            BuildCompat.atLeastT -> packageManager.getInstalledPackages(flags.toLong(), userId)
+            else -> packageManager.getInstalledPackages(flags, userId)
         }.list
     }
 
